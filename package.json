@@ -1,0 +1,44 @@
+{
+  "name": "poker-gto-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "德州扑克 MTT GTO 练习与 6-max AI 对战网页应用",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "study": "node study-server/index.mjs",
+    "test": "npm run test:unit && npm run test:server",
+    "test:unit": "vitest run",
+    "test:server": "node --test --test-isolation=none study-server/test/presets.node.mjs study-server/test/job-service.node.mjs study-server/test/app.node.mjs",
+    "test:watch": "vitest --pool=threads",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "texas-holdem",
+    "gto",
+    "poker",
+    "mtt"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

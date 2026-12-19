@@ -1,0 +1,18 @@
+{
+  "positions": ["UTG", "HJ", "CO", "BTN", "SB", "BB"],
+  "stack": 20.0,
+  "posts": [0.0, 0.0, 0.0, 0.0, 0.5, 1.0],
+  "bb_ante": 1.0,
+  "limp": false,
+  "open_raises": [2.0],
+  "raise_mults": [3.0],
+  "max_raises": 3,
+  "add_allin": true,
+  "allin_threshold": 0.300000001,
+  "rake_pct": 0.0,
+  "realization": "leafnet",
+  "leaf_net": "v4",
+  "icm": {
+    "payouts": [100.0, 60.0, 40.0, 25.0, 15.0, 10.0]
+  }
+}

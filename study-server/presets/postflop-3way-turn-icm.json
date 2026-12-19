@@ -1,0 +1,21 @@
+{
+  "board": "Qs Jh 2h 8c",
+  "ranges": [
+    "AA,KK,QQ,JJ,AKs,AQs,KQs",
+    "QQ,JJ,TT,AKs,AQs,KQs,QJs,JTs",
+    "JJ,TT,99,AKs,AQs,KQs,QJs,JTs,T9s"
+  ],
+  "starting_pot": 6.0,
+  "stacks": [25.0, 25.0, 25.0],
+  "sizes": [
+    {"bet": "50", "raise": "60"},
+    {"bet": "75", "raise": "60"},
+    {"bet": "75", "raise": "60"}
+  ],
+  "rake_pct": 0.0,
+  "max_raises": 1,
+  "allin_threshold": 85.0,
+  "add_allin": true,
+  "icm": {"payouts": [50.0, 30.0, 20.0]},
+  "seats": ["CO", "BTN", "BB"]
+}

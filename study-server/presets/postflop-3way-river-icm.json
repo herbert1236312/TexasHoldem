@@ -1,0 +1,17 @@
+{
+  "board": "Qh 9d 4c 3s 2h",
+  "ranges": ["AA,KK,QQ,JJ,TT", "AA,KK,QQ,JJ,TT,AKs", "AA,KK,QQ,JJ,TT,AKs"],
+  "starting_pot": 6.0,
+  "stacks": [15.0, 15.0, 15.0],
+  "sizes": [
+    {"bet": "50", "raise": "60"},
+    {"bet": "50", "raise": "60"},
+    {"bet": "50,100", "raise": "60"}
+  ],
+  "rake_pct": 0.0,
+  "max_raises": 1,
+  "allin_threshold": 85.0,
+  "add_allin": true,
+  "icm": {"payouts": [50.0, 30.0, 20.0]},
+  "seats": ["CO", "BTN", "BB"]
+}
