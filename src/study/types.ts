@@ -164,3 +164,83 @@ export interface CreateStudyJobRequest {
   label?: string;
   presetId?: string;
 }
+
+export interface DrillSummary {
+  id: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  stackBB: number;
+  anteBB: number;
+  payouts: number[];
+  positions: string[];
+  treeNote: string;
+  modelNote: string;
+  spotCount: number;
+  questionCount: number;
+  solverVersion: string;
+  solverServerLevel: number | null;
+  solvedAt: string | null;
+  gapTotal: number | null;
+  targetGap: number | null;
+  stopReason: string | null;
+  order: number;
+}
+
+export interface DrillSolver {
+  name: string;
+  version: string;
+  serverLevel: number | null;
+  commit: string | null;
+  iterations: number | null;
+  targetGap: number | null;
+  gapTotal: number | null;
+  stopReason: string | null;
+}
+
+export interface DrillAction {
+  kind: string;
+  label: string;
+  to: number | null;
+  rangeFrequency: number | null;
+}
+
+export interface DrillHand {
+  hand: string;
+  combos: number;
+  frequencies: number[];
+  evs: (number | null)[];
+}
+
+export interface DrillSpot {
+  id: string;
+  label: string;
+  group: string;
+  path: number[];
+  position: string;
+  potBB: number | null;
+  branchProbability: number | null;
+  actions: DrillAction[];
+  hands: DrillHand[];
+}
+
+export interface DrillDeck {
+  schemaVersion: number;
+  id: string;
+  order?: number;
+  title: string;
+  subtitle: string;
+  description: string;
+  stackBB: number;
+  anteBB: number;
+  payouts: number[];
+  positions: string[];
+  treeNote: string;
+  icmNote?: string;
+  modelNote: string;
+  configuration?: Record<string, unknown>;
+  solvedAt: string;
+  solver: DrillSolver;
+  spots: DrillSpot[];
+  skippedSpots?: Array<{ id: string; label: string; reason: string }>;
+}

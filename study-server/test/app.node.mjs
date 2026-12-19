@@ -39,10 +39,19 @@ before(async () => {
       return { id, status: 'cancelled' };
     },
   };
+  const drillLibrary = {
+    async list() {
+      return [{ id: 'test-deck', title: 'Test Deck', spotCount: 1 }];
+    },
+    async get(id) {
+      return id === 'test-deck' ? { id, schemaVersion: 1, title: 'Test Deck' } : null;
+    },
+  };
 
   server = createStudyServer({
     service,
     presets: PRESETS,
+    drills: drillLibrary,
     staticDir,
     logger: { error() {} },
   });
@@ -68,6 +77,26 @@ test('serves health and presets', async () => {
   assert.deepEqual(body.presets.map((preset) => preset.id), PRESETS.map((preset) => preset.id));
 
   const wrongMethod = await fetch(`${baseUrl}/api/health`, { method: 'POST' });
+  assert.equal(wrongMethod.status, 405);
+  assert.equal((await wrongMethod.json()).error.code, 'method_not_allowed');
+});
+
+test('serves preflop drill summaries and individual decks', async () => {
+  const listed = await fetch(`${baseUrl}/api/drills`);
+  assert.equal(listed.status, 200);
+  assert.deepEqual((await listed.json()).drills, [
+    { id: 'test-deck', title: 'Test Deck', spotCount: 1 },
+  ]);
+
+  const deck = await fetch(`${baseUrl}/api/drills/test-deck`);
+  assert.equal(deck.status, 200);
+  assert.equal((await deck.json()).drill.id, 'test-deck');
+
+  const missing = await fetch(`${baseUrl}/api/drills/not-a-deck`);
+  assert.equal(missing.status, 404);
+  assert.equal((await missing.json()).error.code, 'drill_not_found');
+
+  const wrongMethod = await fetch(`${baseUrl}/api/drills`, { method: 'POST' });
   assert.equal(wrongMethod.status, 405);
   assert.equal((await wrongMethod.json()).error.code, 'method_not_allowed');
 });

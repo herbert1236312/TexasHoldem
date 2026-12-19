@@ -1,11 +1,11 @@
-# Study Server（P1）
+# Study Server（P1 / P2）
 
-本机研究求解服务，把一个正在运行的 [GTOpen](https://github.com/MatthewPDingle/GTOpen) HTTP 服务包装成面向 Poker GTO Lab 的任务接口：提交、排队、取消、进度、缓存、版本标识和结果读取。服务端是 Node.js ESM 实现，没有额外 npm 运行依赖；求解仍在 GTOpen 进程中完成。
+本机研究求解服务，把一个正在运行的 [GTOpen](https://github.com/MatthewPDingle/GTOpen) HTTP 服务包装成面向 Poker GTO Lab 的任务接口：提交、排队、取消、进度、缓存、版本标识和结果读取；同时为 P2 翻前 ICM 训练读取 `study-server/drills/` 中的固定牌库。服务端是 Node.js ESM 实现，没有额外 npm 运行依赖；求解仍在 GTOpen 进程中完成。
 
 ## 运行前提
 
 - Node.js 22.12 或更高版本。
-- 本地 GTOpen 已在默认地址 `http://127.0.0.1:3737` 运行；构建与启动方式见 [../docs/p0-gtopen-feasibility.md](../docs/p0-gtopen-feasibility.md)。
+- 本地 GTOpen 已在默认地址 `http://127.0.0.1:3737` 运行；构建与启动方式见 [../docs/p0-gtopen-feasibility.md](../docs/p0-gtopen-feasibility.md)。提交 / 重新生成 P2 牌库需要 GTOpen；仅读取已有固定牌库练习时不需要。
 - 如果要直接访问 8787 的前端页面，先执行 `npm run build` 生成 `dist/`。
 
 ```bash
@@ -26,6 +26,7 @@ npm run study
 | `GTOPEN_URL` | `http://127.0.0.1:3737` | GTOpen 地址 |
 | `STUDY_POLL_MS` | `500` | 轮询 GTOpen 状态的间隔（毫秒） |
 | `STUDY_DATA_DIR` | `.study-data` | 缓存数据目录（相对项目根） |
+| `STUDY_DRILLS_DIR` | `study-server/drills` | P2 固定翻前牌库目录（相对项目根） |
 | `STUDY_STATIC_DIR` | `dist` | 前端静态文件目录（相对项目根） |
 
 服务没有鉴权。默认只绑定回环地址，不要把它暴露到公网或不可信网络。
@@ -42,6 +43,26 @@ npm run study
 | `GET /api/jobs?limit=20` | 最近任务摘要，最新在前；`limit` 限制在 1–100 |
 | `GET /api/jobs/:id` | 单个任务，包含 `input`、`options` 和 `result` |
 | `POST /api/jobs/:id/cancel` | 请求取消，返回 202 与 `{ job }`；排队任务立即取消，运行中任务进入 `cancelling` |
+| `GET /api/drills` | P2 固定翻前 ICM 牌库摘要，返回 `{ drills: [...] }`；按文件名排序 |
+| `GET /api/drills/:id` | 读取一个完整牌库，返回 `{ drill }`；非法 id 为 400，不存在为 404 |
+
+### 翻前 ICM 固定牌库（P2）
+
+P2 翻前练习不现场求解；Study API 只读取并校验 `study-server/drills/` 下的 JSON。当前内置三套牌库：
+
+| id | 场景 | GTOpen 求解（目标 gap 0.05） |
+|---|---|---|
+| `mtt-final-10bb` | 10BB 终桌，标准奖池 | 60 次迭代，gap 0.049929 |
+| `mtt-final-20bb` | 20BB 终桌，标准奖池 | 140 次迭代，gap 0.037253 |
+| `mtt-satellite-20bb` | 20BB 卫星赛，前两名同奖 | 160 次迭代，gap 0.048085 |
+
+每套牌库包含 14 个决策点，每个决策点 169 手牌类；详情与模型边界见 [../docs/p2-preflop-icm.md](../docs/p2-preflop-icm.md)。重新生成牌库需要 GTOpen 在位且空闲：
+
+```bash
+npm run build:drills
+```
+
+脚本默认执行 500 次迭代、目标 gap 0.05、每 20 次检查，可用 `--only <deck-id>` 重算单个场景，或用 `--iterations`、`--target-gap`、`--check-every`、`--out` 覆盖默认值。生成的牌库会先按 schema 校验再写入；Study API 每次请求重新读盘，所以重新生成后刷新页面即可，无需重启服务。只读取已有牌库时不需要启动 GTOpen。
 
 ### 创建任务
 
@@ -86,6 +107,6 @@ npm run test:server
 npm test
 ```
 
-`test:server` 使用 Node 内置测试运行器，覆盖预设文件、队列/取消/缓存/故障状态机、HTTP 路由与静态文件。Windows 沙箱下 Node 默认的 `--test` 子进程模式会收到 `spawn EPERM`，因此本仓库使用 `--test-isolation=none`；这不会影响测试内容。
+`test:server` 使用 Node 内置测试运行器，覆盖预设文件、固定牌库读取与校验、队列/取消/缓存/故障状态机、HTTP 路由与静态文件。当前为 4 个测试文件、17 个测试。Windows 沙箱下 Node 默认的 `--test` 子进程模式会收到 `spawn EPERM`，因此本仓库使用 `--test-isolation=none`；这不会影响测试内容。
 
-P1 的真实 GTOpen 联调结果见 [../docs/p1-study-server.md](../docs/p1-study-server.md)。
+P1 的真实 GTOpen 联调结果见 [../docs/p1-study-server.md](../docs/p1-study-server.md)；P2 的牌库生成、接口联调与模型边界见 [../docs/p2-preflop-icm.md](../docs/p2-preflop-icm.md)。

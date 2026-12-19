@@ -2,6 +2,7 @@ const DEFAULT_VERSION_TIMEOUT_MS = 2_500;
 const DEFAULT_STATUS_TIMEOUT_MS = 15_000;
 const DEFAULT_SOLVE_START_TIMEOUT_MS = 60_000;
 const DEFAULT_NODE_TIMEOUT_MS = 30_000;
+const DEFAULT_ACTION_EVS_TIMEOUT_MS = 180_000;
 const DEFAULT_STOP_TIMEOUT_MS = 600_000;
 
 export class GtopenError extends Error {
@@ -137,6 +138,9 @@ export function createGtopenClient({
     }),
     preflopNode: (path = []) => post('/api/preflop/node', { path }, {
       timeoutMs: DEFAULT_NODE_TIMEOUT_MS,
+    }),
+    preflopActionEvs: (path = []) => post('/api/preflop/action-evs', { path }, {
+      timeoutMs: DEFAULT_ACTION_EVS_TIMEOUT_MS,
     }),
 
     mwSpot: (config) => post('/api/mw/spot', config),

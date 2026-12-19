@@ -141,11 +141,15 @@ async function serveStatic(req, res, pathname, staticDir) {
 export function createStudyServer({
   service,
   presets,
+  drills = { list: async () => [], get: async () => null },
   staticDir = 'dist',
   logger = console,
 } = {}) {
   if (!service) throw new TypeError('createStudyServer 需要 service。');
   if (!Array.isArray(presets)) throw new TypeError('createStudyServer 需要 presets 数组。');
+  if (!drills || typeof drills.list !== 'function' || typeof drills.get !== 'function') {
+    throw new TypeError('createStudyServer 需要带 list/get 的 drills。');
+  }
 
   const resolvedStaticDir = resolve(staticDir);
 
@@ -159,6 +163,21 @@ export function createStudyServer({
     if (pathname === '/api/presets') {
       if (req.method !== 'GET') throw new StudyError(405, 'method_not_allowed', '只支持 GET。');
       sendJson(res, 200, { presets });
+      return;
+    }
+
+    if (pathname === '/api/drills') {
+      if (req.method !== 'GET') throw new StudyError(405, 'method_not_allowed', '只支持 GET。');
+      sendJson(res, 200, { drills: await drills.list() });
+      return;
+    }
+
+    const drillMatch = /^\/api\/drills\/([^/]+)$/.exec(pathname);
+    if (drillMatch) {
+      if (req.method !== 'GET') throw new StudyError(405, 'method_not_allowed', '只支持 GET。');
+      const drill = await drills.get(decodeURIComponent(drillMatch[1]));
+      if (!drill) throw new StudyError(404, 'drill_not_found', '找不到该翻前牌库。');
+      sendJson(res, 200, { drill });
       return;
     }
 

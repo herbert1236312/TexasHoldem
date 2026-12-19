@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createStudyJob,
+  getStudyDrill,
+  getStudyDrills,
   getStudyHealth,
   StudyApiError,
 } from './client';
@@ -64,6 +66,31 @@ describe('study HTTP client', () => {
       status: 409,
       code: 'solver_busy',
     });
+  });
+
+  it('unwraps preflop drill summaries and sends the abort signal', async () => {
+    const fetchMock = vi.fn(async () => fakeResponse({
+      drills: [{ id: 'mtt-final-20bb' }],
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    const controller = new AbortController();
+
+    const drills = await getStudyDrills(controller.signal);
+
+    expect(drills).toEqual([{ id: 'mtt-final-20bb' }]);
+    expect(fetchMock).toHaveBeenCalledWith('/api/drills', { signal: controller.signal });
+  });
+
+  it('loads one preflop deck by an encoded id', async () => {
+    const fetchMock = vi.fn(async () => fakeResponse({
+      drill: { id: 'mtt final/20' },
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const drill = await getStudyDrill('mtt final/20');
+
+    expect(drill.id).toBe('mtt final/20');
+    expect(fetchMock).toHaveBeenCalledWith('/api/drills/mtt%20final%2F20', {});
   });
 
   it('maps a network failure to a helpful start-the-service message', async () => {

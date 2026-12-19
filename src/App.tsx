@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { BattleTable } from './components/BattleTable';
 import { HeadsUpTrainer } from './components/HeadsUpTrainer';
+import { PreflopIcmTrainer } from './components/PreflopIcmTrainer';
 import { PushFoldTrainer } from './components/PushFoldTrainer';
 import { RfiTrainer } from './components/RfiTrainer';
 import { RiverTrainer } from './components/RiverTrainer';
 import { SolverTrainer } from './components/SolverTrainer';
 import { StudyLab } from './components/StudyLab';
 
-type Mode = 'push' | 'hu' | 'rfi' | 'river' | 'solver' | 'study' | 'battle';
+type Mode = 'push' | 'hu' | 'rfi' | 'river' | 'solver' | 'study' | 'icm' | 'battle';
 
 const TABS: { id: Mode; label: string; hint: string }[] = [
   { id: 'push', label: '推弃练习', hint: '短码全下' },
@@ -16,6 +17,7 @@ const TABS: { id: Mode; label: string; hint: string }[] = [
   { id: 'river', label: '河牌赔率', hint: '底池赔率' },
   { id: 'solver', label: '求解器练习', hint: '真实 WASM' },
   { id: 'study', label: '研究求解', hint: '本地 GTOpen' },
+  { id: 'icm', label: '翻前 ICM', hint: '6-max 固定牌库' },
   { id: 'battle', label: 'AI 对战', hint: '6-max MTT' },
 ];
 
@@ -64,6 +66,7 @@ export default function App() {
         {mode === 'river' && <RiverTrainer />}
         {mode === 'solver' && <SolverTrainer />}
         {mode === 'study' && <StudyLab />}
+        {mode === 'icm' && <PreflopIcmTrainer />}
         {mode === 'battle' && <BattleTable />}
       </main>
 
@@ -86,8 +89,8 @@ export default function App() {
         <div>
           <strong>本地 MTT 研究求解</strong>
           <p>
-            “研究求解”通过本机 Study API 调用 <a href="https://github.com/MatthewPDingle/GTOpen" target="_blank" rel="noreferrer">GTOpen</a>（Apache-2.0），
-            支持 6-max 翻前 ICM 与 3-way 后翻牌 ICM；求解需要先启动本地 GTOpen，详见 README。
+            “研究求解”与“翻前 ICM”通过本机 Study API 调用 <a href="https://github.com/MatthewPDingle/GTOpen" target="_blank" rel="noreferrer">GTOpen</a>（Apache-2.0），
+            支持 6-max 翻前 ICM 与 3-way 后翻牌 ICM；翻前 ICM 使用本地预计算牌库，求解需要先启动本地 GTOpen，详见 README。
           </p>
         </div>
       </footer>

@@ -1,5 +1,7 @@
 import type {
   CreateStudyJobRequest,
+  DrillDeck,
+  DrillSummary,
   StudyHealth,
   StudyJob,
   StudyJobSummary,
@@ -106,6 +108,22 @@ export async function createStudyJob(
 ): Promise<StudyJob> {
   const response = await postJson<{ job: StudyJob }>('/api/jobs', request, signal);
   return response.job;
+}
+
+export async function getStudyDrills(signal?: AbortSignal): Promise<DrillSummary[]> {
+  const response = await apiFetch<{ drills: DrillSummary[] }>(
+    '/api/drills',
+    signal ? { signal } : {},
+  );
+  return response.drills;
+}
+
+export async function getStudyDrill(id: string, signal?: AbortSignal): Promise<DrillDeck> {
+  const response = await apiFetch<{ drill: DrillDeck }>(
+    `/api/drills/${encodeURIComponent(id)}`,
+    signal ? { signal } : {},
+  );
+  return response.drill;
 }
 
 export async function listStudyJobs(

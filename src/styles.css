@@ -2840,3 +2840,358 @@ input[type='range'] {
     gap: 2px;
   }
 }
+
+/* ---------- preflop ICM practice ---------- */
+
+.icm-practice .solver-sidebar {
+  gap: 14px;
+}
+
+.icm-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(4, 14, 9, 0.32);
+}
+
+.icm-panel .solver-spot-list {
+  margin-top: 0;
+}
+
+.icm-spot-sub {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.icm-spot-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.icm-spot-group + .icm-spot-group {
+  margin-top: 3px;
+}
+
+.icm-spot-group-label {
+  color: var(--faint);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.icm-spot-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.icm-spot {
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.14);
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.icm-spot:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.icm-spot.is-active {
+  border-color: rgba(232, 184, 109, 0.55);
+  background: linear-gradient(135deg, rgba(232, 184, 109, 0.16), rgba(4, 14, 9, 0.36));
+  color: var(--gold-bright);
+}
+
+.icm-payout-item {
+  grid-column: 1 / -1;
+}
+
+.icm-model-note {
+  margin: 0;
+  padding: 9px 10px;
+  border-left: 2px solid rgba(232, 184, 109, 0.35);
+  border-radius: 0 8px 8px 0;
+  background: rgba(232, 184, 109, 0.055);
+  line-height: 1.55;
+}
+
+.icm-notes {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.icm-notes summary {
+  color: var(--gold);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.icm-notes p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.icm-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.icm-head h3 {
+  margin: 4px 0 5px;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.icm-head p {
+  margin: 0;
+}
+
+.icm-head .segmented {
+  flex-shrink: 0;
+}
+
+.icm-drill .solver-section-head > div {
+  min-width: 0;
+}
+
+.icm-drill-hint {
+  margin: 13px 0 0;
+}
+
+.icm-feedback {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.icm-feedback strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.icm-feedback p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.icm-feedback.is-top {
+  border-color: rgba(119, 197, 143, 0.45);
+  background: rgba(67, 150, 95, 0.09);
+}
+
+.icm-feedback.is-top strong {
+  color: #a9e0b8;
+}
+
+.icm-feedback.is-mixed {
+  border-color: rgba(232, 184, 109, 0.4);
+  background: rgba(232, 184, 109, 0.07);
+}
+
+.icm-feedback.is-mixed strong {
+  color: var(--gold-bright);
+}
+
+.icm-feedback.is-low {
+  border-color: rgba(190, 100, 86, 0.4);
+  background: rgba(190, 100, 86, 0.07);
+}
+
+.icm-feedback.is-low strong {
+  color: #e4a095;
+}
+
+.icm-mix {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.icm-mix-head,
+.icm-mix-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 1.3fr) minmax(80px, 1fr) 58px 66px;
+  gap: 10px;
+  align-items: center;
+}
+
+.icm-mix-head {
+  color: var(--faint);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.icm-mix-head span:nth-child(3),
+.icm-mix-head span:nth-child(4) {
+  text-align: right;
+}
+
+.icm-mix-row {
+  padding: 6px 8px;
+  border: 1px solid rgba(232, 210, 172, 0.06);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.icm-mix-row.is-top {
+  border-color: rgba(232, 184, 109, 0.28);
+  background: rgba(232, 184, 109, 0.06);
+}
+
+.icm-mix-row.is-chosen {
+  box-shadow: inset 0 0 0 1px rgba(232, 184, 109, 0.28);
+}
+
+.icm-mix-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--text-soft);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.icm-mix-label em {
+  color: var(--gold);
+  font-size: 9.5px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.icm-mix-bar {
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(232, 210, 172, 0.1);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.icm-mix-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(232, 184, 109, 0.55), rgba(244, 213, 158, 0.95));
+}
+
+.icm-mix-pct,
+.icm-mix-ev {
+  color: var(--gold-bright);
+  font-family: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
+  font-size: 11.5px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.icm-mix-ev {
+  color: var(--text-soft);
+}
+
+.icm-mix-note {
+  margin: 2px 0 0;
+}
+
+.icm-matrix-panel .solver-section-head h3 {
+  margin: 4px 0 5px;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 21px;
+  line-height: 1.25;
+}
+
+.icm-matrix-actions {
+  margin: 14px 0 12px;
+}
+
+.icm-matrix-hint {
+  margin: 10px 0 0;
+}
+
+.icm-selected-hand {
+  margin-top: 16px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.icm-selected-hand .solver-drill-hand {
+  margin-bottom: 6px;
+}
+
+.icm-selected-hand .icm-mix {
+  margin-top: 8px;
+}
+
+@media (max-width: 760px) {
+  .icm-head {
+    flex-direction: column;
+  }
+
+  .icm-mix-head,
+  .icm-mix-row {
+    grid-template-columns: minmax(0, 1.2fr) minmax(48px, 0.8fr) 46px 56px;
+    gap: 7px;
+  }
+
+  .icm-mix-head {
+    font-size: 9.5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .icm-spot-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .icm-mix-head {
+    display: none;
+  }
+
+  .icm-mix-row {
+    grid-template-columns: minmax(0, 1fr) 46px 56px;
+    row-gap: 5px;
+  }
+
+  .icm-mix-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .icm-mix-pct {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .icm-mix-ev {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}

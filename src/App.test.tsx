@@ -38,6 +38,8 @@ vi.mock('./study/client', () => ({
   createStudyJob: vi.fn(),
   getStudyJob: vi.fn(),
   cancelStudyJob: vi.fn(),
+  getStudyDrills: vi.fn(async () => []),
+  getStudyDrill: vi.fn(),
 }));
 
 afterEach(cleanup);
@@ -63,6 +65,9 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /研究求解/ }));
     expect(screen.getByRole('heading', { name: '把真实 MTT 局面交给本地求解器' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /翻前 ICM/ }));
+    expect(screen.getByRole('heading', { name: '用 MTT 压力校正开池与防守' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /AI 对战/ }));
     expect(screen.getByRole('heading', { name: '和五个 AI 打一场锦标赛' })).toBeTruthy();

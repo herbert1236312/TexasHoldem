@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { createStudyServer } from './app.mjs';
+import { createDrillLibrary } from './drills.mjs';
 import { createGtopenClient } from './gtopen-client.mjs';
 import { createStudyService } from './job-service.mjs';
 import { PRESETS } from './presets.mjs';
@@ -32,6 +33,7 @@ if (!Number.isFinite(pollIntervalMs) || pollIntervalMs <= 0) {
 
 const gtopenUrl = (process.env.GTOPEN_URL || 'http://127.0.0.1:3737').replace(/\/+$/, '');
 const dataDir = resolve(root, process.env.STUDY_DATA_DIR || '.study-data');
+const drillsDir = resolve(root, process.env.STUDY_DRILLS_DIR || 'study-server/drills');
 const staticDir = resolve(root, process.env.STUDY_STATIC_DIR || 'dist');
 const isLoopback = ['127.0.0.1', 'localhost', '::1'].includes(host);
 
@@ -40,7 +42,8 @@ const cache = new CacheStore({ dataDir });
 await cache.init();
 
 const service = createStudyService({ client, cache, pollIntervalMs });
-const server = createStudyServer({ service, presets: PRESETS, staticDir });
+const drills = createDrillLibrary(drillsDir);
+const server = createStudyServer({ service, presets: PRESETS, drills, staticDir });
 
 await new Promise((resolveListen, reject) => {
   server.once('error', reject);
@@ -51,6 +54,7 @@ console.log(`[study] API: http://${host}:${port}/api/health`);
 console.log(`[study] 前端: http://${host}:${port}/`);
 console.log(`[study] 静态目录: ${staticDir}`);
 console.log(`[study] 缓存目录: ${dataDir}`);
+console.log(`[study] 翻前牌库目录: ${drillsDir}`);
 console.log(`[study] GTOpen: ${gtopenUrl}`);
 if (!isLoopback) {
   console.warn('[study] 警告：服务没有鉴权，且绑定在非回环地址；只应在可信网络中这样运行。');
