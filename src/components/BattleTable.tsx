@@ -10,6 +10,9 @@ import {
   totalPot,
 } from '../game/engine';
 import type { HandAction, HandState, PlayerInput } from '../game/types';
+import { createHandRecord, createRecordId, recordAction } from '../history/replay';
+import { saveHandRecord } from '../history/storage';
+import type { HandRecord, RecordedHandAction } from '../history/types';
 import { PlayingCard } from './PlayingCard';
 
 const STARTING_STACK = 1500;
@@ -24,8 +27,17 @@ const STREET_NAMES: Record<HandState['street'], string> = {
   river: '河牌',
 };
 
+type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
+
 interface Session {
   hand: HandState;
+  handId: string;
+  sessionId: string;
+  startedAt: string;
+  initialHand: HandState;
+  actions: RecordedHandAction[];
+  saveStatus: SaveStatus;
+  saveError: string | null;
 }
 
 function createInitialPlayers(): PlayerInput[] {
@@ -60,33 +72,101 @@ export function BattleTable() {
   const [session, setSession] = useState<Session | null>(null);
   const [raiseTarget, setRaiseTarget] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [saveAttempt, setSaveAttempt] = useState(0);
+  const completedHandId = session?.hand.complete ? session.handId : null;
+
+  // Persist only completed hands. The promise can outlive the hand (for example
+  // when the hero immediately starts the next one), so updates are keyed by hand id.
+  useEffect(() => {
+    if (!session || !session.hand.complete) return;
+    const current = session;
+    let cancelled = false;
+
+    setSession((previous) => {
+      if (!previous || previous.handId !== current.handId) return previous;
+      return { ...previous, saveStatus: 'saving', saveError: null };
+    });
+
+    let record: HandRecord | null = null;
+    try {
+      record = createHandRecord({
+        id: current.handId,
+        sessionId: current.sessionId,
+        game: 'ai-battle',
+        startedAt: current.startedAt,
+        completedAt: new Date().toISOString(),
+        meta: {
+          startingStack: STARTING_STACK,
+          levelIndex: levelForHand(current.hand.handNumber),
+          levelCount: LEVELS.length,
+          handsPerLevel: HANDS_PER_LEVEL,
+        },
+        initialState: current.initialHand,
+        actions: current.actions,
+      });
+    } catch (caught) {
+      const message = caught instanceof Error ? caught.message : '无法生成手牌记录';
+      setSession((previous) => {
+        if (!previous || previous.handId !== current.handId) return previous;
+        return { ...previous, saveStatus: 'error', saveError: message };
+      });
+    }
+
+    if (!record) return;
+
+    void saveHandRecord(record)
+      .then(() => {
+        if (cancelled) return;
+        setSession((previous) => {
+          if (!previous || previous.handId !== current.handId) return previous;
+          return { ...previous, saveStatus: 'saved', saveError: null };
+        });
+      })
+      .catch((caught: unknown) => {
+        if (cancelled) return;
+        const message = caught instanceof Error ? caught.message : '未知错误';
+        setSession((previous) => {
+          if (!previous || previous.handId !== current.handId) return previous;
+          return { ...previous, saveStatus: 'error', saveError: message };
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [completedHandId, saveAttempt]);
 
   // Let the AI seats act one at a time, with a short pause so the action is readable.
   useEffect(() => {
     if (!session) return;
     const current = session.hand;
+    const handId = session.handId;
     if (current.complete || current.currentPlayerIndex === null) return;
     const actor = current.players[current.currentPlayerIndex];
     if (!actor || actor.isHero) return;
 
     const timer = window.setTimeout(() => {
       setSession((previous) => {
-        if (!previous) return previous;
+        if (!previous || previous.handId !== handId) return previous;
         const live = previous.hand;
         if (live.complete || live.currentPlayerIndex !== current.currentPlayerIndex) return previous;
-        if (live.handNumber !== current.handNumber) return previous;
 
-        let nextHand: HandState;
+        let chosen: HandAction | null = null;
+        let nextHand: HandState | null = null;
         try {
-          nextHand = applyAction(live, decideAiAction(live));
+          chosen = decideAiAction(live);
+          nextHand = applyAction(live, chosen);
         } catch {
           try {
-            nextHand = applyAction(live, fallbackAction(live));
+            chosen = fallbackAction(live);
+            nextHand = applyAction(live, chosen);
           } catch {
             return previous;
           }
         }
-        return { hand: nextHand };
+        if (!chosen || !nextHand) return previous;
+        const recorded = recordAction(live, chosen);
+        return { ...previous, hand: nextHand, actions: [...previous.actions, recorded] };
       });
     }, 650);
 
@@ -108,8 +188,18 @@ export function BattleTable() {
 
   function startNewGame() {
     const hand = dealNewHand(createInitialPlayers(), 0, 1);
-    setSession({ hand });
+    setSession({
+      hand,
+      handId: createRecordId('hand'),
+      sessionId: createRecordId('session'),
+      startedAt: new Date().toISOString(),
+      initialHand: hand,
+      actions: [],
+      saveStatus: 'idle',
+      saveError: null,
+    });
     setRaiseTarget(0);
+    setSaveAttempt(0);
     setError(null);
   }
 
@@ -129,8 +219,21 @@ export function BattleTable() {
 
     try {
       const next = dealNewHand(players, nextButton, current.handNumber + 1);
-      setSession({ hand: next });
+      setSession((previous) => {
+        if (!previous) return previous;
+        return {
+          ...previous,
+          hand: next,
+          handId: createRecordId('hand'),
+          startedAt: new Date().toISOString(),
+          initialHand: next,
+          actions: [],
+          saveStatus: 'idle',
+          saveError: null,
+        };
+      });
       setRaiseTarget(0);
+      setSaveAttempt(0);
       setError(null);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : '无法开始下一手');
@@ -140,8 +243,10 @@ export function BattleTable() {
   function actByHero(action: HandAction) {
     if (!session) return;
     try {
-      const next = applyAction(session.hand, action);
-      setSession({ hand: next });
+      const before = session.hand;
+      const next = applyAction(before, action);
+      const recorded = recordAction(before, action);
+      setSession({ ...session, hand: next, actions: [...session.actions, recorded] });
       setError(null);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : '这个动作不合法');
@@ -330,6 +435,24 @@ export function BattleTable() {
                         ? '最终筹码全部集中到你手中。'
                         : resultText || '本手结束。'}
                   </p>
+                  <div className={`history-save-note${session.saveStatus === 'error' ? ' is-error' : ''}`}>
+                    <span role="status">
+                      {session.saveStatus === 'saved'
+                        ? '已保存到牌局历史，可在“牌局历史”中回放。'
+                        : session.saveStatus === 'error'
+                          ? `牌局历史保存失败：${session.saveError ?? '未知错误'}`
+                          : '正在保存到牌局历史…'}
+                    </span>
+                    {session.saveStatus === 'error' && (
+                      <button
+                        type="button"
+                        className="btn btn-tiny history-retry"
+                        onClick={() => setSaveAttempt((attempt) => attempt + 1)}
+                      >
+                        重试保存
+                      </button>
+                    )}
+                  </div>
                 </div>
                 {!heroOut && !champion && (
                   <button type="button" className="btn btn-primary" onClick={dealNextHand}>

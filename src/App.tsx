@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BattleTable } from './components/BattleTable';
+import { HandHistory } from './components/HandHistory';
 import { HeadsUpTrainer } from './components/HeadsUpTrainer';
 import { PreflopIcmTrainer } from './components/PreflopIcmTrainer';
 import { PushFoldTrainer } from './components/PushFoldTrainer';
@@ -8,7 +9,7 @@ import { RiverTrainer } from './components/RiverTrainer';
 import { SolverTrainer } from './components/SolverTrainer';
 import { StudyLab } from './components/StudyLab';
 
-type Mode = 'push' | 'hu' | 'rfi' | 'river' | 'solver' | 'study' | 'icm' | 'battle';
+type Mode = 'push' | 'hu' | 'rfi' | 'river' | 'solver' | 'study' | 'icm' | 'battle' | 'history';
 
 const TABS: { id: Mode; label: string; hint: string }[] = [
   { id: 'push', label: '推弃练习', hint: '短码全下' },
@@ -19,6 +20,7 @@ const TABS: { id: Mode; label: string; hint: string }[] = [
   { id: 'study', label: '研究求解', hint: '本地 GTOpen' },
   { id: 'icm', label: '翻前 ICM', hint: '6-max 固定牌库' },
   { id: 'battle', label: 'AI 对战', hint: '6-max MTT' },
+  { id: 'history', label: '牌局历史', hint: '记录与回放' },
 ];
 
 export default function App() {
@@ -68,6 +70,7 @@ export default function App() {
         {mode === 'study' && <StudyLab />}
         {mode === 'icm' && <PreflopIcmTrainer />}
         {mode === 'battle' && <BattleTable />}
+        {mode === 'history' && <HandHistory />}
       </main>
 
       <footer className="site-footer">

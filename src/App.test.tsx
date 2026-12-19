@@ -42,10 +42,17 @@ vi.mock('./study/client', () => ({
   getStudyDrill: vi.fn(),
 }));
 
+vi.mock('./history/storage', () => ({
+  listHandRecords: vi.fn(async () => []),
+  importHandRecords: vi.fn(),
+  saveHandRecord: vi.fn(async () => undefined),
+  getHandRecord: vi.fn(),
+}));
+
 afterEach(cleanup);
 
 describe('App', () => {
-  it('switches between every training mode', () => {
+  it('switches between every training mode', async () => {
     render(<App />);
 
     expect(screen.getByRole('heading', { name: '短码全下还是弃牌？' })).toBeTruthy();
@@ -71,6 +78,11 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /AI 对战/ }));
     expect(screen.getByRole('heading', { name: '和五个 AI 打一场锦标赛' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /牌局历史/ }));
+    expect(
+      await screen.findByRole('heading', { name: '把每一手牌保存下来，逐步复盘' }),
+    ).toBeTruthy();
   });
 
   it('reveals a push/fold verdict and deals the next hand', () => {
