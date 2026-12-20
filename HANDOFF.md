@@ -1,6 +1,6 @@
 # 交接：换到家里的 PC 继续开发
 
-最后更新：2026-12-19。
+最后更新：2026-12-20。
 
 旧的“全部做完再迁移 PC”约定已由用户 2026-12-19 的决定取代：这台办公笔记本不带回家，开发转到家里的 PC 继续。本文件就是新机器和新会话的入口。
 
@@ -15,7 +15,8 @@
   - `8792b5e` P3A 手牌历史与回放
 - 最近一次完整验证：TypeScript 通过；20 个测试文件共 73 个测试通过（前端 16 个文件 56 个，Study API 4 个文件 17 个）；构建通过。
 - **尚未做真实浏览器截图/布局验证**。本机开发环境没有可用的真实浏览器窗口；IndexedDB 用 `fake-indexeddb` 验证。到家里的 PC 后，建议先用真实浏览器过一遍“牌局历史”和九个功能页。
-- 本机忽略目录（不随仓库走）：`.gtopen/`、`.study-data/`、`node_modules/`、`dist/`、`.npm-cache/`。
+- 本机忽略目录（不随仓库走）：`.gtopen/`、`.study-data/`、`node_modules/`、`dist/`、`.npm-cache/`、`.handoff-private/` 和 `TexasHoldem-private-handoff-*.zip`。
+- 对话记录和更完整的交接状态在仓库外层的私有包中：`.handoff-private/`（同样内容也打成 `TexasHoldem-private-handoff-*.zip`）。它不随 Git 推送，必须单独复制到家里的 PC。
 
 ## 到家后的第一次启动
 
@@ -81,10 +82,11 @@ $env:PORT = '3737'
 
 ## 从这台笔记本带走的数据
 
-1. **牌局历史**：保存在当前浏览器的 IndexedDB，不在仓库里，也不会自动同步。如果这台电脑的浏览器里已有想保留的手牌：在离开前打开 8787 → “牌局历史” → “导出全部”，把 JSON 存到云盘/U 盘；到家里的电脑后再导入。请在关机或离开前完成。
-2. **不需要带走**：`.gtopen/`、`.study-data/`、`node_modules/`、`dist/`。它们可以重建；`.study-data` 只是求解缓存。
-3. **P2 固定牌库**已经在仓库的 `study-server/drills/` 中，无需重新生成。
-4. 如果这台浏览器里还有未推送的本地资料，先自行同步；代码仓库本身已经推送。
+1. **对话记录与私有交接包**：`.handoff-private/` 中有当前 DSH 对话的完整 Markdown 转录（`conversation.md`）、原始会话事件（`conversation-raw.jsonl`）、`CURRENT-STATE.md`、`NEXT-DSH-PROMPT.md` 和本文件的副本。这个目录以及 `TexasHoldem-private-handoff-*.zip` 被 `.gitignore` 忽略，**不在仓库里，也不会随 git clone/pull 过去**；请把目录或 zip 单独复制到家里的 PC。对话导出由当前 DSH 的官方格式器生成，但它不是当前 DSH 可以直接导入恢复的会话文件；更适合作为历史记录和上下文参考，不要整篇一次性读入。
+2. **牌局历史**：保存在当前浏览器的 IndexedDB，不在仓库里，也不会自动同步。如果这台电脑的浏览器里已有想保留的手牌：在离开前打开 8787 → “牌局历史” → “导出全部”，把 JSON 存到云盘/U 盘；到家里的电脑后再导入。请在关机或离开前完成。
+3. **不需要带走**：`.gtopen/`、`.study-data/`、`node_modules/`、`dist/`。它们可以重建；`.study-data` 只是求解缓存。
+4. **P2 固定牌库**已经在仓库的 `study-server/drills/` 中，无需重新生成。
+5. 如果这台浏览器里还有未推送的本地资料，先自行同步；代码仓库本身已经推送。
 
 ## GitHub 登录与提交
 
@@ -117,9 +119,9 @@ git config user.email "370948050+herbert1236312@users.noreply.github.com"
 
 ## 给新的 AI 会话的开场
 
-聊天记录不会随仓库自动过去。到家里的 PC 后，可以新开会话并输入：
+聊天记录**不会随 Git 自动过去**；它被单独放在 `.handoff-private/` 中，需要把这个目录或同名的私有 zip 和仓库一起带到家里的 PC。到家后新开会话，输入：
 
-> 先读项目根目录的 `README.md`、`HANDOFF.md`，以及 `docs/` 下最近阶段报告。当前目标是把不需要商用方案的部分全部做完；下一步从 MTT 规则对齐开始，然后 P2.5 → P3B → P4 → P5。每完成一个阶段先验证并暂停汇报。先从 git status 和 npm test 确认环境，再开始。
+> 先读项目根目录的 `HANDOFF.md`。然后读 `.handoff-private/README.md` 和 `.handoff-private/CURRENT-STATE.md`；需要历史时用搜索查看 `.handoff-private/conversation.md`，不要一次把整篇读入上下文。当前目标是把不需要商用方案的部分全部做完；下一步从 MTT 规则对齐开始，然后 P2.5 → P3B → P4 → P5。每完成一个阶段先验证并暂停汇报。先从 git status 和 npm test 确认环境，再开始。
 
 ## 参考文档
 
@@ -129,3 +131,6 @@ git config user.email "370948050+herbert1236312@users.noreply.github.com"
 - `docs/p2-preflop-icm.md`：P2 牌库、场景和验证
 - `docs/p3a-hand-history.md`：P3A 手牌记录/回放与验证
 - `study-server/README.md`：Study API 环境变量、接口、缓存和测试
+- `.handoff-private/README.md`：私有交接包说明（不在 Git 中，需单独复制）
+- `.handoff-private/CURRENT-STATE.md`：当前状态与接手提示（不在 Git 中）
+- `.handoff-private/conversation.md`：当前 DSH 对话的完整 Markdown 转录（不在 Git 中；很大，按需搜索）
